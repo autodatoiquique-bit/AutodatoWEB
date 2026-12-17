@@ -233,8 +233,20 @@ function columnaOrdenAutomaticoTarjetas(col) {
   return Boolean(col && col.orden_automatico_tarjetas === "si");
 }
 
-function esAceiteMotorNombreServicio(s) {
+/** Aceites/lubricantes que no son el cambio de aceite de motor (transmisión, caja, etc.). */
+function esAceiteNoMotorNombreServicio(s) {
   if (!s) return false;
+  const n = String(s.nombre || "").toLowerCase();
+  if (/transmis/i.test(n)) return true;
+  if (/\bcaja\b/.test(n) && /(aceite|cambio|lubric)/.test(n)) return true;
+  if (/diferencial/.test(n) && /(aceite|cambio|lubric)/.test(n)) return true;
+  if (/direcci[oó]n/.test(n) && /(aceite|cambio|lubric|hidr)/.test(n)) return true;
+  if (/refrigerante|anticongelante|coolant|zerex/.test(n)) return true;
+  return false;
+}
+
+function esAceiteMotorNombreServicio(s) {
+  if (!s || esAceiteNoMotorNombreServicio(s)) return false;
   const n = String(s.nombre || "").toLowerCase();
   if (n.includes("aceite de motor")) return true;
   if (/cambio de aceite/.test(n) && !/filtro/.test(n)) return true;
